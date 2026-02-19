@@ -1,0 +1,303 @@
+openapi: 3.0.3
+info:
+  title: Robson SSO Authorization Server API
+  description: API pública do Authorization Server (contrato-first). Nesta fase, endpoints são stubs.
+  version: 0.0.1
+servers:
+  - url: /authorization-server
+paths:
+  /auth/pre-signup:
+    post:
+      tags: [Auth]
+      summary: Inicia o pré-cadastro de usuário
+      operationId: preSignup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreSignupRequest'
+      responses:
+        '202':
+          description: Pré-cadastro iniciado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreSignupResponse'
+  /auth/pre-signup/validate:
+    get:
+      tags: [Auth]
+      summary: Valida token de pré-cadastro
+      operationId: validatePreSignup
+      parameters:
+        - in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resultado da validação
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenValidationResponse'
+  /auth/complete-signup:
+    post:
+      tags: [Auth]
+      summary: Completa o cadastro do usuário
+      operationId: completeSignup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteSignupRequest'
+      responses:
+        '200':
+          description: Cadastro concluído
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompleteSignupResponse'
+  /auth/password-reset-request:
+    post:
+      tags: [Auth]
+      summary: Solicita reset de senha
+      operationId: requestPasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '202':
+          description: Solicitação registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericMessageResponse'
+  /auth/password-reset/validate:
+    get:
+      tags: [Auth]
+      summary: Valida token de reset de senha
+      operationId: validatePasswordReset
+      parameters:
+        - in: query
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resultado da validação
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenValidationResponse'
+  /auth/password-reset:
+    post:
+      tags: [Auth]
+      summary: Conclui reset de senha
+      operationId: completePasswordReset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompletePasswordResetRequest'
+      responses:
+        '200':
+          description: Senha alterada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericMessageResponse'
+  /auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Troca de senha autenticada
+      operationId: changePassword
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Senha alterada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericMessageResponse'
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login first-party
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Tokens de acesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+  /admin/users:
+    post:
+      tags: [Admin]
+      summary: Cria usuário (DEV)
+      operationId: createUserAdmin
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateUserRequest'
+      responses:
+        '201':
+          description: Usuário criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCreateUserResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    PreSignupRequest:
+      type: object
+      required: [username, email]
+      properties:
+        username:
+          type: string
+          example: robson
+        email:
+          type: string
+          format: email
+          example: robson@example.com
+    PreSignupResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        message:
+          type: string
+    TokenValidationResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        reason:
+          type: string
+    CompleteSignupRequest:
+      type: object
+      required: [token, password, fullName]
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          format: password
+        fullName:
+          type: string
+    CompleteSignupResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        message:
+          type: string
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+    CompletePasswordResetRequest:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token:
+          type: string
+        newPassword:
+          type: string
+          format: password
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        newPassword:
+          type: string
+          format: password
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+        tokenType:
+          type: string
+          example: Bearer
+    GenericMessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+    AdminCreateUserRequest:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        roles:
+          type: array
+          items:
+            type: string
+    AdminCreateUserResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        message:
+          type: string
