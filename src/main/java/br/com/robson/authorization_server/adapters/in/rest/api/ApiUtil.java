@@ -12,22 +12,22 @@ import org.springframework.web.context.request.NativeWebRequest;
  */
 public final class ApiUtil {
 
-    private ApiUtil() {
-    }
+	private ApiUtil() {
+	}
 
-    public static void setExampleResponse(NativeWebRequest request, String contentType, String example) {
-        if (request == null) {
-            return;
-        }
-        HttpServletResponse response = request.getNativeResponse(HttpServletResponse.class);
-        if (response == null) {
-            return;
-        }
-        response.setContentType(contentType);
-        try {
-            response.getWriter().write(example);
-        } catch (IOException ex) {
-            // Ignora erro de escrita do exemplo (apenas para stub em fase 2)
-        }
-    }
+	public static void setExampleResponse(NativeWebRequest request, String contentType, String example) {
+		if (request == null) {
+			return;
+		}
+		HttpServletResponse response = request.getNativeResponse(HttpServletResponse.class);
+		if (response == null) {
+			return;
+		}
+		response.setContentType(contentType);
+		try {
+			response.getWriter().write(example);
+		} catch (IOException ex) {
+			// Ignora erro de escrita do exemplo (apenas para stub em fase 2)
+		}
+	}
 }

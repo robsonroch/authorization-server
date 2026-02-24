@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Robson SSO Authorization Server API
-  description: API pública do Authorization Server (contrato-first). Nesta fase, endpoints são stubs.
+  description: API pública do Authorization Server (contrato-first).
   version: 0.0.1
 servers:
   - url: /authorization-server
@@ -16,14 +16,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PreSignupRequest'
+              $ref: "#/components/schemas/PreSignupRequest"
       responses:
-        '202':
+        "202":
           description: Pré-cadastro iniciado
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PreSignupResponse'
+                $ref: "#/components/schemas/PreSignupResponse"
   /auth/pre-signup/validate:
     get:
       tags: [Auth]
@@ -36,12 +36,12 @@ paths:
           schema:
             type: string
       responses:
-        '200':
+        "200":
           description: Resultado da validação
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenValidationResponse'
+                $ref: "#/components/schemas/TokenValidationResponse"
   /auth/complete-signup:
     post:
       tags: [Auth]
@@ -52,14 +52,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CompleteSignupRequest'
+              $ref: "#/components/schemas/CompleteSignupRequest"
       responses:
-        '200':
+        "200":
           description: Cadastro concluído
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CompleteSignupResponse'
+                $ref: "#/components/schemas/CompleteSignupResponse"
   /auth/password-reset-request:
     post:
       tags: [Auth]
@@ -70,14 +70,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PasswordResetRequest'
+              $ref: "#/components/schemas/PasswordResetRequest"
       responses:
-        '202':
+        "202":
           description: Solicitação registrada
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericMessageResponse'
+                $ref: "#/components/schemas/GenericMessageResponse"
   /auth/password-reset/validate:
     get:
       tags: [Auth]
@@ -90,12 +90,12 @@ paths:
           schema:
             type: string
       responses:
-        '200':
+        "200":
           description: Resultado da validação
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenValidationResponse'
+                $ref: "#/components/schemas/TokenValidationResponse"
   /auth/password-reset:
     post:
       tags: [Auth]
@@ -106,14 +106,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CompletePasswordResetRequest'
+              $ref: "#/components/schemas/CompletePasswordResetRequest"
       responses:
-        '200':
+        "200":
           description: Senha alterada
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericMessageResponse'
+                $ref: "#/components/schemas/GenericMessageResponse"
   /auth/change-password:
     post:
       tags: [Auth]
@@ -126,14 +126,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ChangePasswordRequest'
+              $ref: "#/components/schemas/ChangePasswordRequest"
       responses:
-        '200':
+        "200":
           description: Senha alterada
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/GenericMessageResponse'
+                $ref: "#/components/schemas/GenericMessageResponse"
   /auth/login:
     post:
       tags: [Auth]
@@ -144,19 +144,229 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginRequest'
+              $ref: "#/components/schemas/LoginRequest"
       responses:
-        '200':
+        "200":
           description: Tokens de acesso
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
+                $ref: "#/components/schemas/TokenResponse"
   /admin/users:
+    get:
+      tags: [Admin]
+      summary: Lista usuários com paginação
+      operationId: listUsers
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+          required: false
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+          required: false
+      responses:
+        "200":
+          description: Lista paginada de usuários
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedUsersResponse"
+  /admin/users/{id}:
+    get:
+      tags: [Admin]
+      summary: Busca usuário por id
+      operationId: getUserById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Usuário encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /admin/users/{id}/activate:
     post:
       tags: [Admin]
-      summary: Cria usuário (DEV)
-      operationId: createUserAdmin
+      summary: Reativa usuário
+      operationId: activateUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Usuário reativado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /admin/users/{id}/deactivate:
+    post:
+      tags: [Admin]
+      summary: Desativa usuário
+      operationId: deactivateUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Usuário desativado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /admin/users/{id}/roles:
+    post:
+      tags: [Admin]
+      summary: Atribui roles ao usuário
+      operationId: assignRolesToUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRolesRequest"
+      responses:
+        "200":
+          description: Roles atribuídas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+    delete:
+      tags: [Admin]
+      summary: Remove roles do usuário
+      operationId: removeRolesFromUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRolesRequest"
+      responses:
+        "200":
+          description: Roles removidas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /admin/users/{id}/permissions:
+    post:
+      tags: [Admin]
+      summary: Atribui permissões diretas ao usuário
+      operationId: assignPermissionsToUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignPermissionsRequest"
+      responses:
+        "200":
+          description: Permissões atribuídas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+    delete:
+      tags: [Admin]
+      summary: Remove permissões diretas do usuário
+      operationId: removePermissionsFromUser
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignPermissionsRequest"
+      responses:
+        "200":
+          description: Permissões removidas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+  /admin/roles:
+    get:
+      tags: [Admin]
+      summary: Lista roles
+      operationId: listRoles
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de roles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedRolesResponse"
+    post:
+      tags: [Admin]
+      summary: Cria role
+      operationId: createRole
       security:
         - bearerAuth: []
       requestBody:
@@ -164,14 +374,246 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AdminCreateUserRequest'
+              $ref: "#/components/schemas/CreateRoleRequest"
       responses:
-        '201':
-          description: Usuário criado
+        "201":
+          description: Role criada
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminCreateUserResponse'
+                $ref: "#/components/schemas/RoleResponse"
+  /admin/roles/{id}:
+    get:
+      tags: [Admin]
+      summary: Busca role por id
+      operationId: getRoleById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Role encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleResponse"
+    put:
+      tags: [Admin]
+      summary: Atualiza role
+      operationId: updateRole
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoleRequest"
+      responses:
+        "200":
+          description: Role atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleResponse"
+    delete:
+      tags: [Admin]
+      summary: Exclui role
+      operationId: deleteRole
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Role excluída
+  /admin/roles/{id}/permissions:
+    get:
+      tags: [Admin]
+      summary: Lista permissões da role
+      operationId: listRolePermissions
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Lista de permissões
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPermissionsResponse"
+    post:
+      tags: [Admin]
+      summary: Atribui permissão à role
+      operationId: assignPermissionToRole
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignPermissionsRequest"
+      responses:
+        "200":
+          description: Permissões atualizadas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleResponse"
+    delete:
+      tags: [Admin]
+      summary: Remove permissão da role
+      operationId: removePermissionFromRole
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignPermissionsRequest"
+      responses:
+        "200":
+          description: Permissões atualizadas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleResponse"
+  /admin/permissions:
+    get:
+      tags: [Admin]
+      summary: Lista permissões
+      operationId: listPermissions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Lista de permissões
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPermissionsResponse"
+    post:
+      tags: [Admin]
+      summary: Cria permission
+      operationId: createPermission
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePermissionRequest"
+      responses:
+        "201":
+          description: Permission criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionResponse"
+  /admin/permissions/{id}:
+    get:
+      tags: [Admin]
+      summary: Busca permission por id
+      operationId: getPermissionById
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Permission encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionResponse"
+    put:
+      tags: [Admin]
+      summary: Atualiza permission
+      operationId: updatePermission
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePermissionRequest"
+      responses:
+        "200":
+          description: Permission atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionResponse"
+    delete:
+      tags: [Admin]
+      summary: Exclui permission
+      operationId: deletePermission
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Permission excluída
 components:
   securitySchemes:
     bearerAuth:
@@ -272,6 +714,134 @@ components:
         tokenType:
           type: string
           example: Bearer
+    PageMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+        enabled:
+          type: boolean
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleResponse"
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PermissionResponse"
+    RoleResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PermissionResponse"
+    PermissionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    PaginatedUsersResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserResponse"
+        page:
+          $ref: "#/components/schemas/PageMeta"
+    PaginatedRolesResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleResponse"
+        page:
+          $ref: "#/components/schemas/PageMeta"
+    PaginatedPermissionsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PermissionResponse"
+        page:
+          $ref: "#/components/schemas/PageMeta"
+    AssignRolesRequest:
+      type: object
+      required: [roleIds]
+      properties:
+        roleIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    AssignPermissionsRequest:
+      type: object
+      required: [permissionIds]
+      properties:
+        permissionIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    CreateRoleRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+    UpdateRoleRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+    CreatePermissionRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+    UpdatePermissionRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+
     GenericMessageResponse:
       type: object
       properties:

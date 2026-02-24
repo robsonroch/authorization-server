@@ -42,3 +42,7 @@ resilience4j:
         minimum-number-of-calls: 5
         failure-rate-threshold: 50
         wait-duration-in-open-state: 10s
+
+admin:
+  critical-permissions:
+    - rbac:manage

@@ -1,10 +1,14 @@
 package br.com.robson.authorization_server.adapters.out.persistence;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import br.com.robson.authorization_server.adapters.out.persistence.mapper.UserMapper;
 import br.com.robson.authorization_server.adapters.out.persistence.repository.UserJpaRepository;
+import br.com.robson.authorization_server.domain.model.Permission;
+import br.com.robson.authorization_server.domain.model.Role;
 import br.com.robson.authorization_server.domain.model.User;
 import br.com.robson.authorization_server.domain.port.UserRepositoryPort;
 import lombok.RequiredArgsConstructor;
@@ -22,17 +26,17 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
 
     @Override
     public Optional<User> findById(UUID id) {
-        return userJpaRepository.findById(id).map(userMapper::toDomain);
+        return userJpaRepository.findById(id).map(this::toDomain);
     }
 
     @Override
     public Optional<User> findByUsername(String username) {
-        return userJpaRepository.findByUsername(username).map(userMapper::toDomain);
+        return userJpaRepository.findByUsername(username).map(this::toDomain);
     }
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return userJpaRepository.findByEmail(email).map(userMapper::toDomain);
+        return userJpaRepository.findByEmail(email).map(this::toDomain);
     }
 
     @Override
@@ -45,11 +49,32 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
                         existing.setFullName(user.getFullName());
                         existing.setPasswordHash(user.getPasswordHash());
                         existing.setEnabled(user.isEnabled());
-                        return userMapper.toDomain(userJpaRepository.save(existing));
+                        return toDomain(userJpaRepository.save(existing));
                     })
-                    .orElseGet(() -> userMapper.toDomain(userJpaRepository.save(userMapper.toEntity(user))));
+                    .orElseGet(() -> toDomain(userJpaRepository.save(userMapper.toEntity(user))));
         }
 
-        return userMapper.toDomain(userJpaRepository.save(userMapper.toEntity(user)));
+        return toDomain(userJpaRepository.save(userMapper.toEntity(user)));
+    }
+
+    private User toDomain(br.com.robson.authorization_server.adapters.out.persistence.entity.UserEntity entity) {
+        User user = userMapper.toDomain(entity);
+        Set<Role> roles = entity.getRoles().stream()
+                .map(role -> Role.builder().id(role.getId()).name(role.getName()).build())
+                .collect(Collectors.toSet());
+
+        Set<Permission> directPermissions = entity.getPermissions().stream()
+                .map(permission -> Permission.builder().id(permission.getId()).name(permission.getName()).build())
+                .collect(Collectors.toSet());
+
+        Set<Permission> rolePermissions = entity.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .map(permission -> Permission.builder().id(permission.getId()).name(permission.getName()).build())
+                .collect(Collectors.toSet());
+
+        directPermissions.addAll(rolePermissions);
+        user.setRoles(roles);
+        user.setPermissions(directPermissions);
+        return user;
     }
 }
