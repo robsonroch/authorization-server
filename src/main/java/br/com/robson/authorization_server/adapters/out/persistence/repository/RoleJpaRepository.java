@@ -18,7 +18,13 @@ public interface RoleJpaRepository extends JpaRepository<RoleEntity, UUID> {
 	Optional<RoleEntity> findWithPermissionsById(UUID id);
 
 	@EntityGraph(attributePaths = {"permissions"})
-	org.springframework.data.domain.Page<RoleEntity> findAll(org.springframework.data.domain.Pageable pageable);
+	@org.springframework.lang.NonNull
+	org.springframework.data.domain.Page<RoleEntity> findAll(@org.springframework.lang.NonNull org.springframework.data.domain.Pageable pageable);
+
+	@EntityGraph(attributePaths = {"permissions"})
+	@org.springframework.lang.NonNull
+	org.springframework.data.domain.Page<RoleEntity> findAllByType(@org.springframework.lang.NonNull String type,
+			@org.springframework.lang.NonNull org.springframework.data.domain.Pageable pageable);
 
 	long countByPermissions_Id(UUID permissionId);
 }

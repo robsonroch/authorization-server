@@ -36,6 +36,12 @@ public class RoleEntity extends AuditableEntity {
     @Column(name = "name", nullable = false, unique = true, length = 100)
     private String name;
 
+    @Column(name = "type", length = 50)
+    private String type;
+
+    @Column(name = "description", length = 255)
+    private String description;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "role_permissions",

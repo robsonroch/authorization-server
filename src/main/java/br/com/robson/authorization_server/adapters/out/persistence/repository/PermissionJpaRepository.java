@@ -12,4 +12,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PermissionJpaRepository extends JpaRepository<PermissionEntity, UUID> {
 
 	Optional<PermissionEntity> findByName(String name);
+
+	org.springframework.data.domain.Page<PermissionEntity> findAllByRoleType(String roleType, org.springframework.data.domain.Pageable pageable);
 }

@@ -29,4 +29,10 @@ public class PermissionEntity extends AuditableEntity {
 
     @Column(name = "name", nullable = false, unique = true, length = 150)
     private String name;
+
+    @Column(name = "role_type", length = 50)
+    private String roleType;
+
+    @Column(name = "description", length = 255)
+    private String description;
 }

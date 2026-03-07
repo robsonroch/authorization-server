@@ -6,19 +6,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import br.com.robson.authorization_server.adapters.in.rest.api.AdminApi;
-import br.com.robson.authorization_server.adapters.in.rest.dto.AssignPermissionsRequest;
-import br.com.robson.authorization_server.adapters.in.rest.dto.AssignRolesRequest;
-import br.com.robson.authorization_server.adapters.in.rest.dto.CreatePermissionRequest;
-import br.com.robson.authorization_server.adapters.in.rest.dto.CreateRoleRequest;
-import br.com.robson.authorization_server.adapters.in.rest.dto.PageMeta;
-import br.com.robson.authorization_server.adapters.in.rest.dto.PaginatedPermissionsResponse;
-import br.com.robson.authorization_server.adapters.in.rest.dto.PaginatedRolesResponse;
-import br.com.robson.authorization_server.adapters.in.rest.dto.PaginatedUsersResponse;
-import br.com.robson.authorization_server.adapters.in.rest.dto.PermissionResponse;
-import br.com.robson.authorization_server.adapters.in.rest.dto.RoleResponse;
-import br.com.robson.authorization_server.adapters.in.rest.dto.UpdatePermissionRequest;
-import br.com.robson.authorization_server.adapters.in.rest.dto.UpdateRoleRequest;
-import br.com.robson.authorization_server.adapters.in.rest.dto.UserResponse;
+import br.com.robson.authorization_server.adapters.in.rest.dto.*;
 import br.com.robson.authorization_server.application.usecase.admin.ActivateUserUseCase;
 import br.com.robson.authorization_server.application.usecase.admin.AdminAuditHelper;
 import br.com.robson.authorization_server.application.usecase.admin.AssignPermissionToRoleUseCase;
@@ -43,6 +31,7 @@ import br.com.robson.authorization_server.application.usecase.admin.UpdatePermis
 import br.com.robson.authorization_server.application.usecase.admin.UpdateRoleUseCase;
 import br.com.robson.authorization_server.domain.model.Permission;
 import br.com.robson.authorization_server.domain.model.Role;
+import br.com.robson.authorization_server.domain.model.RoleType;
 import br.com.robson.authorization_server.domain.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -193,9 +182,24 @@ public class AdminApiController implements AdminApi {
     }
 
     @Override
+    public ResponseEntity<List<RoleResponse>> listRolesByRoleType(String roleType) {
+        List<Role> roles = listRolesUseCase.executeByRoleType(RoleType.valueOf(roleType));
+        return ResponseEntity.ok(roles.stream().map(this::toRoleResponse).toList());
+    }
+
+    @Override
+    public ResponseEntity<List<PermissionResponse>> listPermissionsByRoleType(String roleType) {
+        List<Permission> permissions = listPermissionsUseCase.executeByRoleType(RoleType.valueOf(roleType));
+        return ResponseEntity.ok(permissions.stream().map(this::toPermissionResponse).toList());
+    }
+
+    @Override
     public ResponseEntity<RoleResponse> createRole(CreateRoleRequest createRoleRequest) {
         String actor = AdminAuditHelper.currentActor();
-        Role role = createRoleUseCase.execute(createRoleRequest.getName(), actor);
+        br.com.robson.authorization_server.domain.model.RoleType type = createRoleRequest.getType() != null
+            ? br.com.robson.authorization_server.domain.model.RoleType.valueOf(createRoleRequest.getType().getValue())
+            : null;
+        Role role = createRoleUseCase.execute(createRoleRequest.getName(), type, createRoleRequest.getDescription(), actor);
         return ResponseEntity.status(HttpStatus.CREATED).body(toRoleResponse(role));
     }
 
@@ -207,7 +211,10 @@ public class AdminApiController implements AdminApi {
     @Override
     public ResponseEntity<RoleResponse> updateRole(UUID id, UpdateRoleRequest updateRoleRequest) {
         String actor = AdminAuditHelper.currentActor();
-        Role role = updateRoleUseCase.execute(id, updateRoleRequest.getName(), actor);
+        br.com.robson.authorization_server.domain.model.RoleType type = updateRoleRequest.getType() != null
+            ? br.com.robson.authorization_server.domain.model.RoleType.valueOf(updateRoleRequest.getType().getValue())
+            : null;
+        Role role = updateRoleUseCase.execute(id, updateRoleRequest.getName(), type, updateRoleRequest.getDescription(), actor);
         return ResponseEntity.ok(toRoleResponse(role));
     }
 
@@ -259,7 +266,12 @@ public class AdminApiController implements AdminApi {
     @Override
     public ResponseEntity<PermissionResponse> createPermission(CreatePermissionRequest createPermissionRequest) {
         String actor = AdminAuditHelper.currentActor();
-        Permission permission = createPermissionUseCase.execute(createPermissionRequest.getName(), actor);
+        Permission permission = createPermissionUseCase.execute(
+            createPermissionRequest.getName(),
+            createPermissionRequest.getRoleType() != null ? createPermissionRequest.getRoleType().getValue() : null,
+            createPermissionRequest.getDescription(),
+            actor
+        );
         return ResponseEntity.status(HttpStatus.CREATED).body(toPermissionResponse(permission));
     }
 
@@ -271,7 +283,13 @@ public class AdminApiController implements AdminApi {
     @Override
     public ResponseEntity<PermissionResponse> updatePermission(UUID id, UpdatePermissionRequest updatePermissionRequest) {
         String actor = AdminAuditHelper.currentActor();
-        Permission permission = updatePermissionUseCase.execute(id, updatePermissionRequest.getName(), actor);
+        Permission permission = updatePermissionUseCase.execute(
+            id,
+            updatePermissionRequest.getName(),
+            updatePermissionRequest.getRoleType() != null ? updatePermissionRequest.getRoleType().getValue() : null,
+            updatePermissionRequest.getDescription(),
+            actor
+        );
         return ResponseEntity.ok(toPermissionResponse(permission));
     }
 
@@ -300,11 +318,21 @@ public class AdminApiController implements AdminApi {
         return new RoleResponse()
             .id(role.getId())
             .name(role.getName())
+            .type(role.getType() != null
+                ? br.com.robson.authorization_server.adapters.in.rest.dto.RoleType.fromValue(role.getType().name())
+                : null)
+            .description(role.getDescription())
             .permissions(permissions);
     }
 
     private PermissionResponse toPermissionResponse(Permission permission) {
-        return new PermissionResponse().id(permission.getId()).name(permission.getName());
+        return new PermissionResponse()
+                .id(permission.getId())
+                .name(permission.getName())
+            .roleType(permission.getRoleType() != null
+                ? br.com.robson.authorization_server.adapters.in.rest.dto.RoleType.fromValue(permission.getRoleType().name())
+                : null)
+                .description(permission.getDescription());
     }
 
     private <T> PageMeta toPageMeta(Page<T> page, int pageNumber, int size) {
